@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сиамские кошки - Изысканная грация и дружелюбный характер</title>
+    <meta name="description" content="Узнайте всё о сиамских кошках: их историю, характер, уход и посмотрите потрясающие фотографии в нашей галерее.">
+    <!-- Ссылки на шрифты и иконки -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==================================== */
+        /*          CSS Variables & Base        */
+        /* ==================================== */
+        :root{
+            --bg:#f8f5f0; --card:#fff; --muted:#7d6b52; --accent:#9a7c5e; --text:#2c2720; --border:#d6c9b8;
+            --glass:rgba(255,255,255,0.6); --shadow:0 8px 30px rgba(0,0,0,0.08); --radius:14px; --max-w:1200px;
+            --transition:.5s ease;
+            /* Фоновые изображения для светлой темы */
+            --light-theme-bg-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Light_effect_vector.svg/1280px-Light_effect_vector.svg.png'); /* Типа солнышко */
+            --dark-theme-bg-image: none; /* Заглушка, т.к. звезды будут через radial-gradient */
+        }
+        [data-theme="dark"]{
+            --bg:#0f1113; --card:#121417; --muted:#cfc6b9; --accent:#c9a67e; --text:#e8e6e2; --border:rgba(255,255,255,0.06);
+            --glass:rgba(255,255,255,0.04); --shadow:0 12px 30px rgba(0,0,0,0.6);
+            /* Фоновые изображения для темной темы */
+            --light-theme-bg-image: none;
+            --dark-theme-bg-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px), radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 20px), radial-gradient(rgba(255,255,255,.05), transparent 15px);
+        }
+        *, *:before, *:after{box-sizing:border-box; margin:0; padding:0;}
+        body{
+            font-family:"Raleway",system-ui,sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            line-height:1.6;
+            transition: background var(--transition), color var(--transition);
+            overflow-x:hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: relative; /* Для позиционирования псевдоэлементов */
+            min-height: 100vh; /* Чтобы фон был на всю высоту */
+        }
+/* Звездный или солнечный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Чтобы был за контентом */
+            transition: opacity var(--transition);
+            opacity: 0; /* Сначала скрыт */
+            background-color: transparent;
+        }
+        body[data-theme="light"]::before {
+            opacity: 1;
+            background-image: var(--light-theme-bg-image);
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        body[data-theme="dark"]::before {
+            opacity: 1;
+            background-image: var(--dark-theme-bg-image);
+            background-position: 50% 50%, 0% 0%, 25% 25%, 75% 75%;
+            background-size: 400vh 400vw, 300vh 300vw, 200vh 200vw, 100vh 100vw;
+            background-repeat: repeat;
+            animation: stars-move 100s linear infinite;
+        }
+
+        @keyframes stars-move {
+            0% { background-position: 50% 50%, 0% 0%, 25% 25%, 75% 75%; }
+            100% { background-position: 50% 150%, 100% 100%, 125% 125%, 175% 175%; }
+        }
+
+        .container {
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        h1, h2, h3 {
+            font-family: "Cormorant Garamond", serif;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        h1 { font-size: 3.5rem; }
+        h2 { font-size: 2.5rem; }
+        h3 { font-size: 1.8rem; }
+        p { margin-bottom: 1rem; }
+
+        /* ==================================== */
+        /*              Header Styles           */
+        /* ==================================== */
+        header{
+            display:flex; justify-content:space-between; align-items:center; padding:12px 20px;
+            position:sticky; top:20px; z-index:100;
+            background:var(--card); border-radius:var(--radius);
+            box-shadow:var(--shadow); transition:background var(--transition), color var(--transition);
+            margin: 20px auto 0 auto;
+            max-width: var(--max-w);
+        }
+        .brand{display:flex; gap:12px; align-items:center;}
+        .logo{
+            width:50px; height:50px; background:var(--accent); color:#fff; display:flex;
+            align-items:center; justify-content:center; border-radius:12px; font-size:22px;
+            flex-shrink: 0;
+        }
+        .brand .title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        nav.primary{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            margin: 0 20px;
+        }
+        nav.primary a{
+            margin:0 8px; padding:8px 14px; border-radius:10px;
+            color:var(--muted); text-decoration:none; font-weight:600;
+            transition:all .3s ease;
+        }
+        nav.primary a:hover{background:var(--glass); color:var(--text);}
+        .controls button{
+            padding:8px 12px; border-radius:10px; border:1px solid var(--border);
+            background:transparent; cursor:pointer; color:var(--muted);
+            display:flex; align-items:center; gap:8px; transition:all .3s ease;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .controls button:hover{background:var(--glass); color:var(--text);}
+
+        /* ==================================== */
+        /*         Mobile Navigation Styles     */
+        /* ==================================== */
+        @media (max-width: 768px) {
+            nav.primary {
+                display: none;
+            }
+            header {
+                top: 0; border-radius: 0; margin: 0; padding: 10px 15px;
+            }
+            .brand .title {
+                display: none;
+            }
+            .controls {
+                display: flex; align-items: c
+enter; gap: 10px;
+            }
+            .controls button span {
+                display: none;
+            }
+        }
+
+        /* ==================================== */
+        /*              Hero Section            */
+        /* ==================================== */
+        .hero {
+            position:relative; min-height:80vh; display:grid; place-items:center; overflow:hidden; text-align:center;
+            background: linear-gradient(-45deg, #f8f5f0, #e8e0d4, #f8f5f0, #d6c9b8);
+            background-size:400% 400%; animation: gradientBG 20s ease infinite;
+            border-radius:var(--radius);
+            margin-top: 20px;
+            padding: 60px 20px;
+            color: var(--text);
+            position: relative;
+            z-index: 1;
+        }
+        [data-theme="dark"] .hero {
+            background: linear-gradient(-45deg, #0f1113, #1e2227, #0f1113, #2a2e33);
+        }
+        @keyframes gradientBG {0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        .hero h1{font-family:"Cormorant Garamond", serif; font-size:5rem; margin-bottom:1.5rem; line-height:1.1;}
+        .hero p{font-size:1.3rem; margin-bottom:2.5rem; color:var(--muted); max-width: 800px; margin-left: auto; margin-right: auto;}
+        .hero .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn{
+            padding:14px 28px; border:none; border-radius:12px; cursor:pointer; font-weight:700;
+            color:#fff; background:linear-gradient(90deg,var(--accent), #d6c9b8);
+            transition:transform .3s, box-shadow .3s, background .3s ease-out;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+        .btn:hover{transform:translateY(-4px); box-shadow:0 15px 35px rgba(0,0,0,0.28); opacity: 0.9;}
+        .btn.secondary{
+            background:var(--card); border:1px solid var(--border); color:var(--text);
+            box-shadow:var(--shadow);
+        }
+        .btn.secondary:hover {
+            background: var(--glass);
+            box-shadow:0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        /* ==================================== */
+        /*          General Section Styles      */
+        /* ==================================== */
+        section {
+            padding: 80px 0;
+            margin-top: 40px;
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        section > .container { padding: 40px 20px; }
+
+        /* ==================================== */
+        /*              About Section           */
+        /* ==================================== */
+        #about-section {
+            padding: 80px 0;
+            background: var(--bg);
+            box-shadow: none;
+            text-align: center;
+        }
+        #about-section h2 {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 3rem;
+            color: var(--text);
+        }
+        #about-section .text-content {
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        #about-section .text-content > div {
+            flex: 1;
+            min-width: 280px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform .3s ease;
+        }
+        #about-section .text-content > div:hover {
+            transform: translateY(-5px);
+        }
+        #about-section .text-content h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+        #about-section .text-content p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        /* ==================================== */
+        /*            Features Section
+*/
+        /* ==================================== */
+        #features {
+            padding: 60px 0;
+        }
+        .cards{
+            display:grid; gap:25px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+            padding: 40px 20px;
+        }
+        .card{
+            padding:25px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+            transition: transform .5s, box-shadow .5s;
+            text-align: center;
+        }
+        .card:hover{transform:translateY(-8px) rotateZ(1deg); box-shadow:0 18px 45px rgba(0,0,0,0.15);}
+        .card h3 {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        .card p {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+        #features .card i {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        /* ==================================== */
+        /*            Gallery Section           */
+        /* ==================================== */
+        #gallery-section {
+            background: var(--bg);
+            box-shadow: none;
+            padding: 80px 0;
+        }
+        #gallery-section h2 {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            font-size: 3rem;
+            color: var(--text);
+        }
+        .gallery{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; padding:0 20px;}
+        .gallery img{
+            width:100%; display:block; border-radius:14px; cursor:pointer;
+            transition:transform .5s,filter .5s, box-shadow .5s;
+            object-fit: cover;
+            height: 250px;
+            aspect-ratio: 1/1;
+            box-shadow: var(--shadow);
+        }
+        .gallery img:hover{transform:scale(1.05) rotate(1deg); filter:brightness(1.1); box-shadow:0 15px 30px rgba(0,0,0,0.2);}
+
+        /* ==================================== */
+        /*             Lightbox Styles          */
+        /* ==================================== */
+        .lightbox{position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .4s ease-in-out; z-index:200;}
+        .lightbox.open{opacity:1; pointer-events:auto;}
+        .lightbox img{max-width:90%; max-height:85%; border-radius:18px; transition:transform .5s ease-out; box-shadow:0 15px 40px rgba(0,0,0,0.7);}
+        .lightbox.open img { transform: scale(1); }
+        .lightbox button{
+            position:absolute; top:20px; right:25px; background:none; border:none;
+            color:#fff; font-size:32px; cursor:pointer; padding:10px;
+            transition:transform .3s ease;
+        }
+        .lightbox button:hover { transform: scale(1.1); }
+
+        /* ==================================== */
+        /*          Contact Form Section        */
+        /* ==================================== */
+        #contact {
+            padding: 60px 0;
+            text-align: center;
+        }
+        #contact h2 {
+            margin-bottom: 2rem;
+            font-size: 2.8rem;
+            color: var(--text);
+        }
+        form {
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 30px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: left;
+        }
+        form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        form input, form textarea {
+            width:100%; padding:14px; border-radius:10px; border:1px solid var(--border);
+            margin-bottom:18px; background:var(--glass); color:var(--text);
+            font-size: 1rem;
+            transition: border-color .3s, background .3s;
+        }
+        form input:focus, form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg);
+}
+        form textarea{resize:vertical;}
+        form button{width:100%; margin-top:10px;}
+        .form-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+        .form-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .form-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        [data-theme="dark"] .form-message.success { background-color: #21432f; border-color: #37644b; color: #a4e5bb; }
+        [data-theme="dark"] .form-message.error { background-color: #5a2e31; border-color: #8c4247; color: #ffb8bb; }
+
+
+        /* ==================================== */
+        /*              Footer Styles           */
+        /* ==================================== */
+        footer{padding:40px 0; text-align:center; color:var(--muted); margin-top: 50px;}
+        footer p { font-size: 0.95rem; }
+
+        /* ==================================== */
+        /*          Reveal Animation            */
+        /* ==================================== */
+        .reveal{opacity:0; transform:translateY(30px); transition:all .8s ease; will-change:transform,opacity;}
+        .reveal.in-view{opacity:1; transform:translateY(0);}
+
+
+        /* ==================================== */
+        /*           Utility Classes            */
+        /* ==================================== */
+        .text-center { text-align: center; }
+        .margin-top-large { margin-top: 60px; }
+
+        /* ==================================== */
+        /*          Responsive Adjustments      */
+        /* ==================================== */
+        @media(max-width:1024px){
+            .hero h1{font-size:4rem;}
+            .hero p{font-size:1.2rem;}
+            #about-section .text-content { flex-direction: column; align-items: center; }
+            #about-section .text-content > div { width: 90%; max-width: 600px; margin-bottom: 20px;}
+            .gallery { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+            .gallery img { height: 220px; }
+            header { margin: 20px 10px 0 10px; padding: 12px 15px; }
+            .brand .title { font-size: 1.2rem; }
+            nav.primary a { margin: 0 5px; padding: 6px 10px; }
+        }
+
+        @media(max-width:768px){
+            .container { padding: 0 15px; }
+            .brand .title { display: none; }
+            .hero { min-height: 60vh; padding: 40px 15px; margin-top: 0; border-radius: 0; }
+            .hero h1{font-size:3rem;}
+            .hero p{font-size:1rem; margin-bottom: 2rem;}
+            .hero .actions { flex-direction: column; gap: 10px; }
+            .btn{width: 100%; max-width: 300px; padding: 12px 20px;}
+            section { margin-top: 20px; padding: 40px 0; border-radius: 0;}
+            section > .container { padding: 20px 15px; }
+
+            #about-section h2, #gallery-section h2, #contact h2 { font-size: 2.2rem; margin-bottom: 2rem; }
+            #about-section .text-content > div {padding: 15px;}
+            #about-section .text-content h3 { font-size: 1.5rem; }
+            #about-section .text-content p { font-size: 0.95rem; }
+            .cards{ grid-template-columns:1fr; padding: 20px 15px; }
+            .card{ padding:20px; }
+            .card h3 { font-size: 1.6rem; }
+            .card p { font-size: 1rem; }
+            .gallery{ grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; padding:0 15px;}
+            .gallery img { height: 150px; border-radius: 8px; }
+            .lightbox img{max-width:95%; max-height:90%; border-radius:12px;}
+            .lightbox button{font-size:28px;}
+            form { padding: 20px; max-width: 100%; border-radius: 8px;}
+            form input, form textarea { padding: 12px; margin-bottom: 15px;}
+            footer{padding:25px 0;}
+        }
+        @media(max-width:480px) {
+.hero h1 { font-size: 2.5rem; }
+            .btn.secondary { display: none; }
+            .btn { width: 90%; }
+        }
+
+    </style>
+</head>
+<body data-theme="dark"> <!-- Изначально темная тема! -->
+
+    <header>
+        <div class="brand">
+            <div class="logo"><i class="fas fa-cat"></i></div>
+            <div class="title">Сиамская Галерея</div>
+        </div>
+
+        <nav class="primary">
+            <a href="#about-section">О породе</a>
+            <a href="#features">Особенности</a>
+            <a href="#gallery-section">Галерея</a>
+            <a href="#contact">Контакты</a>
+        </nav>
+
+        <div class="controls">
+            <button id="themeToggle"><i class="fas fa-sun"></i> <span>Тема</span></button> <!-- Иконка солнца для темной темы -->
+        </div>
+    </header>
+
+    <section class="hero reveal">
+        <div class="container">
+            <h1>Сиамские кошки</h1>
+            <p>Изысканная грация, острый ум и дружелюбный нрав — узнайте больше о самых общительных кошках.</p>
+            <div class="actions">
+                <button class="btn" id="learnBtn">Узнать о породе</button>
+                <button class="btn secondary" id="galleryBtn">Посмотреть котиков</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="about-section" class="reveal">
+        <div class="container">
+            <h2>О породе Сиамских кошек</h2>
+            <div class="text-content">
+                <div>
+                    <h3>Изысканное происхождение</h3>
+                    <p>Сиамские кошки родом из древнего королевства Сиам (ныне Таиланд), где они считались священными и жили исключительно в храмах и королевских дворцах. Первые упоминания о них датируются 14 веком. В Европу сиамцы попали только в конце 19 века и быстро завоевали популярность благодаря своей необычной внешности и уникальному характеру.</p>
+                </div>
+                <div>
+                    <h3>Уникальная внешность</h3>
+                    <p>Сиамские кошки легко узнаваемы: стройное телосложение, голубые глаза миндалевидной формы, большие уши и короткая, гладкая шерсть. Их окрас — поинт — проявляется затемнением на лапах, хвосте, мордочке и ушах, что обусловлено геном, который активируется только при низкой температуре. Котята рождаются белыми и темнеют в течение первых недель жизни.</p>
+                </div>
+                <div>
+                    <h3>Интеллект и характер</h3>
+                    <p>Сиамцы — очень умные и любознательные животные. Они высоко социальны, любят внимание и "поболтать" со своими хозяевами. Их голос отличается от голоса других кошек — он глубже и более "внятный". Они привязываются к людям, как собаки, и следуют за вами по дому, участвуя во всех делах. Скука для них губительна, поэтому им нужны игры и общение.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="reveal">
+        <div class="container">
+            <h2 class="text-center">Почему Сиамцы — идеальный выбор?</h2>
+            <div class="cards margin-top-large">
+                <div class="card">
+                    <i class="fas fa-brain"></i>
+                    <h3>Высокий интеллект</h3>
+                    <p>Сиамские кошки быстро обучаются командам, любят интеллектуальные игры и всегда готовы к новым приключениям.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-heart"></i>
+                    <h3>Исключительная привязанность</h3>
+                    <p>Эти кошки формируют глубокие эмоциональные связи с хозяевами, становясь верными компаньонами на многие годы.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-comment-dots"></i>
+                    <h3>Общительность</h3>
+                    <p>Сиамцы известны своей "болтовнёй"! Они с удовольствием общаются с вами, выражая свои эмоции разнообразными звуками.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-paw"></i>
+                    <h3>Минимальный уход</h3
+>
+                    <p>Короткая шерсть не требует особого ухода, а их энергичность помогает поддерживать себя в отличной форме.</p>
+                </div>
+            </div>
+ <div style="text-align: center; margin-top: 40px;">
+                <a href="file:///D:/Инф/index3.html" class="btn" style="text-decoration: none; display: inline-block;">
+                    <i class="fas fa-star"></i> Завести собственного котика
+                </a>
+            </div>
+<div style="text-align: center; margin-top: 40px;">
+    <a href="index2.html" class="btn" style="text-decoration: none; display: inline-block;">
+        <i class="fas fa-comments"></i> Пообщаться с НейроФелиной
+    </a>
+</div>
+        </div>
+    </section>
+
+    <section id="gallery-section" class="reveal">
+        <div class="container">
+            <h2>Галерея Сиамских кошек</h2>
+            <div class="gallery">
+                <!-- ИСПРАВЛЕНЫ ВСЕ ALT АТРИБУТЫ! -->
+                <img src="https://i.pinimg.com/736x/87/51/8a/87518a38b20bd748a69da60e0b3bd82c.jpg" alt="Грациозная сиамская кошка с голубыми глазами" data-full="https://images.unsplash.com/photo-1548239077-d0d0f488f57d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/736x/12/61/90/126190be00db8971c5fa4de619a6fb66.jpg" alt="Сиамский кот отдыхает на мягком пледе" data-full="https://images.unsplash.com/photo-1560662777-a8a58a74136e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/736x/63/bf/bf/63bfbf6afac39de1a93e6d07ef4acb8d.jpg" alt="Крупный план морды сиамской кошки" data-full="https://images.unsplash.com/photo-1596792370720-33560f4892c5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/1200x/88/18/5c/88185c0bd6eef1980f78f0e6eaa65ffe.jpg" alt="Сиамская кошка смотрит в окно" data-full="https://images.unsplash.com/photo-1543852786-1cf662408c5c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/1200x/f8/27/f2/f827f2473aa3351536b175a6b7459bc5.jpg" alt="Игривая сиамская кошка в движении" data-full="https://images.unsplash.com/photo-1533732626578-8380e2d5392e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/1200x/6c/ce/a1/6ccea1016c09efe04f840f6a1a227477.jpg" alt="Сиамская кошка на закате" data-full="https://images.unsplash.com/photo-1510414986-7a1372624419?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/1200x/fd/4c/08/fd4c08740f55dbc66a33c58b5e45be91.jpg" alt="Сиамская кошка с выразительными глазами на темном фоне" data-full="https://images.unsplash.com/photo-1582294154865-0ae09f182186?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1200&h=800&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                <img src="https://i.pinimg.com/736x/80/c4/8d/80c48d6430d9fb3a047c59fc8a413f12.jpg" alt="Сиамский котенок играет с игрушкой" data-full="https://images.unsplash.com/photo-1627447477543-ce65be31b09b?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1200&h=800&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                <img src="https://i.pinimg.com/1200x/ae/b6/f0/aeb6f04ee237224ab35678456d6b2949.jpg" alt="Элегантная сиамская кошка сидит на подоконнике" data-full="https://images.unsplash.com/photo-1622956740697-3f8207f2a1a2?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1200&h=800&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                <img src="https://i.pinimg.com/1200x/af/ed/cb/afedcbaa4732e1d28c01ba990b2e48b6.jpg" alt="Молодой сиамский кот позирует" data-full="https://images.unsplash.com/photo-1549487933-70dcf454d6ea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80">
+                <img src="https://i.pinimg.com/1200x/19/e3/f0/19e3f0391d9f4c616eb9ff575b617ac2.jpg" alt="Портрет сиамского кота с любопытным взглядом" data-full="https://images.unsplash.com/photo-1555365535-649df8de120d?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1200&h=800&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                <img src="https://i.pinimg.com/1200x/86/5a/29/865a296c19d5ab70e2ecaba0e48233c7.jpg" alt="Сиамская кошка греется на солнце" data-full="https://images.unsplash.com/photo-1601625904353-83ebc29a8a7c?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1200&h=800&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+            </div>
+            <div class="lightbox" id="lightbox"><img id="lbImg" alt="Крупный план сиамской кошки"><button id="lbClose"><i class="fas fa-times"></i></button></div>
+        </div>
+    </section>
+
+    <section id="contact" class="reveal">
+        <div class="container">
+            <h2>Свяжитесь с нами</h2>
+            <form id="subscribeForm">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="ваш@email.рф" required>
+
+                <label for="message">Ваша история о сиамской кошке (или вопрос)</label>
+                <textarea id="message" rows="6" placeholder="Очень хотим узнать о вашей кошке или ответить на вопросы..."></textarea>
+
+                <button type="submit" class="btn">Отправить</button>
+                <div id="formMessage" class="form-message"></div>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>© <span id="year"></span> Виртуальный музей сиамских кошек. Все права защищены.</p>
+    </footer>
+
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click',()=>{
+            const current=document.body.getAttribute('data-theme');
+            const next=current==='dark'?'light':'dark';
+            document.body.style.transition='background 0.8s, color 0.8s'; // Основной переход
+            document.body.setAttribute('data-theme',next);
+            themeToggle.querySelector('i').className = next==='dark'?'fas fa-sun':'fas fa-moon'; // Смена иконки
+        });
+
+        // Scroll to sections
+        document.getElementById('learnBtn').onclick = () => document.getElementById('about-section').scrollIntoView({behavior:'smooth'});
+        document.getElementById('galleryBtn').onclick = () => document.getElementById('gallery-section').scrollIntoView({behavior:'smooth'});
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('nav.primary a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Reveal on scroll (для плавного появления контента)
+        const revealEls=document.querySelectorAll('.reveal');
+        const io=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view'); io.unobserve(entry.target);}})},{threshold:0.1});
+        revealEls.forEach(el=>io.observe(el));
+
+        // Lightbox functionality (галерея)
+        const lb=document.getElementById('lightbox');
+        const lbImg=document.getElementById('lbImg');
+        const lbClose=document.getElementById('lbClose');
+        const galleryImages = document.querySelectorAll('.gallery img');
+
+        galleryImages.forEach(img=>{
+            img.onclick=()=>{
+                lbImg.src=img.dataset.full;
+                lbImg.alt=img.alt; 
+                lb.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            };
+        });
+        lbClose.onclick=()=>{
+            lb.classList.remove('open');
+            lbImg.src='';
+            document.body.style.overflow = '';
+        };
+        lb.onclick=e=>{
+            if(e.target === lb) {
+                lb.classList.remove('open');
+                lbImg.src='';
+                document.body.style.overflow = '';
+            }
+        };
+        // Закрытие по Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lb.classList.contains('open')) {
+                lb.classList.remove('open');
+lbImg.src = '';
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Footer year
+        document.getElementById('year').textContent=new Date().getFullYear();
+
+        // Subscription form (имитация отправки)
+        document.getElementById('subscribeForm').onsubmit=(e)=>{
+            e.preventDefault();
+            const formMessage = document.getElementById('formMessage');
+            const emailInput = document.getElementById('email');
+            const messageInput = document.getElementById('message');
+
+            // Имитация отправки данных
+            setTimeout(() => {
+                formMessage.textContent = 'Спасибо за ваше сообщение! Мы скоро свяжемся с вами.';
+                formMessage.classList.remove('error');
+                formMessage.classList.add('success');
+                formMessage.style.display = 'block';
+
+                emailInput.value = '';
+                messageInput.value = '';
+
+                setTimeout(() => {
+                    formMessage.style.display = 'none';
+                    formMessage.classList.remove('success');
+                }, 5000);
+
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

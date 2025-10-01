@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальный кот - Тамагочи</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f1113; --card: #121417; --muted: #cfc6b9; --accent: #c9a67e; --text: #e8e6e2; --border: rgba(255,255,255,0.06);
+            --glass: rgba(255,255,255,0.04); --shadow: 0 12px 30px rgba(0,0,0,0.6); --radius: 14px; --max-w: 1200px;
+            --transition: .5s ease;
+            --happy: #ffd700; --sad: #87ceeb; --hungry: #ff6b6b; --sleepy: #a8a8a8; --dirty: #8b4513;
+        }
+        [data-theme="light"] {
+            --bg: #f8f5f0; --card: #fff; --muted: #7d6b52; --accent: #9a7c5e; --text: #2c2720; --border: #d6c9b8;
+            --glass: rgba(255,255,255,0.6); --shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        *, *:before, *:after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Raleway", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background var(--transition), color var(--transition);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 80px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--card);
+            box-shadow: var(--shadow);
+            transition: background var(--transition), color var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+        }
+        header .container-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .brand .title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .controls button, .controls a.btn {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            cursor: pointer;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .3s ease;
+            font-weight: 600;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+        .controls button:hover, .controls a.btn:hover {
+            background: var(--glass);
+            color: var(--text);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        /* Virtual Pet Styles */
+        .pet-game {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .pet-info {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .pet-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pet-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-bar {
+            background: var(--glass);
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .stat-progress {
+            height: 12px;
+            background: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .hunger-fill { background: linear-gradient(90deg, #ff6b6b, #ff8e8e); }
+        .happiness-fill { background: linear-gradient(90deg, #4ecdc4, #88d3ce); }
+        .energy-fill { background: linear-gradient(90deg, #45b7d1, #7acae0); }
+        .cleanliness-fill { background: linear-gradient(90deg, #96ceb4, #b8e0c4); }
+        .health-fill { background: linear-gradient(90deg, #feca57, #fed766); }
+
+        .pet-display-area {
+            position: relative;
+            background: linear-gradient(135deg, var(--glass) 0%, transparent 100%);
+            border-radius: var(--radius);
+            padding: 30px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pet-visual {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .pet-sprite {
+            transition: all 0.5s ease;
+            filter: drop-shadow(0 10px 25px rgba(0,0,0,0.3));
+        }
+
+        .pet-image {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+        }
+
+        .pet-mood-indicator {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--accent);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .pet-details {
+            text-align: center;
+        }
+
+        .pet-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+
+        .pet-age {
+            color: var(--muted);
+            margin-bottom: 15px;
+        }
+
+        .pet-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .action-btn {
+            padding: 20px 15px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .action-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .action-cooldown {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pet-message-box {
+            background: var(--glass);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            border-left: 4px solid var(--accent);
+        }
+
+        .inventory {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .inventory-item {
+            background: var(--glass);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .inventory-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .inventory-count {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* Mood animations */
+        .happy { animation: happyBounce 3s infinite; }
+        .sad { animation: sadSway 4s infinite; }
+        .hungry { animation: hungryPulse 2s infinite; }
+        .sleepy { animation: sleepyBlink 3s infinite; }
+        .dirty { animation: dirtyShake 5s infinite; }
+
+        @keyframes happyBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        @keyframes sadSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes hungryPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes sleepyBlink {
+            0%, 90% { opacity: 1; }
+            95% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes dirtyShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Achievements */
+        .achievements {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .achievement {
+            background: var(--glass);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .achievement.locked {
+            opacity: 0.3;
+        }
+
+        /* Footer */
+        footer {
+            padding: 20px 0;
+            text-align: center;
+            color: var(--muted);
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .pet-game { padding: 20px; }
+            .pet-actions { grid-template-columns: repeat(2, 1fr); }
+            .pet-image { width: 150px; height: 150px; }
+            .brand .title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header>
+        <div class="container-inner">
+            <div class="brand">
+                <div class="logo"><i class="fas fa-cat"></i></div>
+                <h2 class="title">Виртуальный питомец</h2>
+            </div>
+            <div class="controls">
+                <a href="index.html" class="btn">
+                    <i class="fas fa-home"></i> <span>На главную</span>
+                </a>
+                <button id="themeToggle"><i class="fas fa-sun"></i> <span>Тема</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="pet-game">
+            <h1>Ваш виртуальный кот</h1>
+            <p>Ухаживайте за своим питомцем, чтобы он рос здоровым и счастливым!</p>
+            
+            <div class="pet-info">
+                <div class="pet-stats">
+                    <div class="stat-bar">
+                        <div class="stat-header">
+                            <div class="stat-label">
+                                <i class="fas fa-utensils"></i>
+                                <span>Голод</span>
+                            </div>
+                            <span class="stat-value" id="hungerValue">75%</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="stat-fill hunger-fill" id="hungerBar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-bar">
+                        <div class="stat-header">
+                            <div class="stat-label">
+                                <i class="fas fa-heart"></i>
+                                <span>Счастье</span>
+                            </div>
+                            <span class="stat-value" id="happinessValue">75%</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="stat-fill happiness-fill" id="happinessBar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-bar">
+                        <div class="stat-header">
+                            <div class="stat-label">
+                                <i class="fas fa-bolt"></i>
+                                <span>Энергия</span>
+                            </div>
+                            <span class="stat-value" id="energyValue">75%</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="stat-fill energy-fill" id="energyBar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-bar">
+                        <div class="stat-header">
+                            <div class="stat-label">
+                                <i class="fas fa-soap"></i>
+                                <span>Чистота</span>
+                            </div>
+                            <span class="stat-value" id="cleanlinessValue">75%</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="stat-fill cleanliness-fill" id="cleanlinessBar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-bar">
+                        <div class="stat-header">
+                            <div class="stat-label">
+                                <i class="fas fa-heartbeat"></i>
+                                <span>Здоровье</span>
+                            </div>
+                            <span class="stat-value" id="healthValue">100%</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="stat-fill health-fill" id="healthBar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pet-display-area">
+                    <div class="pet-visual">
+                        <div class="pet-mood-indicator" id="petMood">😊 Доволен</div>
+                        <div class="pet-sprite happy" id="petSprite">
+                            <img src="https://cdn-icons-png.flaticon.com/512/220/220124.png" alt="Кот" class="pet-image" id="petImage">
+                        </div>
+                    </div>
+                    <div class="pet-details">
+                        <div class="pet-name" id="petName">Мурзик</div>
+                        <div class="pet-age" id="petAge">Возраст: 1 день</div>
+                        <div class="pet-level">Уровень: <span id="petLevel">1</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pet-actions">
+                <button class="action-btn" id="feedBtn" data-cooldown="5">
+                    🍗
+                    <span class="action-label">Кормить</span>
+                    <div class="action-cooldown" id="feedCooldown">5</div>
+                </button>
+                
+                <button class="action-btn" id="petBtn" data-cooldown="3">
+                    💕
+                    <span class="action-label">Гладить</span>
+                    <div class="action-cooldown" id="petCooldown">3</div>
+                </button>
+                
+                <button class="action-btn" id="playBtn" data-cooldown="10">
+                    🎮
+                    <span class="action-label">Играть</span>
+                    <div class="action-cooldown" id="playCooldown">10</div>
+                </button>
+                
+                <button class="action-btn" id="washBtn" data-cooldown="8">
+                    🛁
+                    <span class="action-label">Мыть</span>
+                    <div class="action-cooldown" id="washCooldown">8</div>
+                </button>
+
+                <button class="action-btn" id="sleepBtn" data-cooldown="15">
+                    😴
+                    <span class="action-label">Спать</span>
+                    <div class="action-cooldown" id="sleepCooldown">15</div>
+                </button>
+
+                <button class="action-btn" id="trainBtn" data-cooldown="12">
+                    🎯
+                    <span class="action-label">Тренировать</span>
+                    <div class="action-cooldown" id="trainCooldown">12</div>
+                </button>
+
+                <button class="action-btn" id="healBtn" data-cooldown="20">
+                    💊
+                    <span class="action-label">Лечить</span>
+                    <div class="action-cooldown" id="healCooldown">20</div>
+                </button>
+
+                <button class="action-btn" id="socialBtn" data-cooldown="7">
+                    👥
+                    <span class="action-label">Общаться</span>
+                    <div class="action-cooldown" id="socialCooldown">7</div>
+                </button>
+            </div>
+
+            <div class="inventory">
+                <div class="inventory-item" data-item="food">
+                    🍖 Корм
+                    <div class="inventory-count" id="foodCount">3</div>
+                </div>
+                <div class="inventory-item" data-item="toy">
+                    🧸 Игрушка
+                    <div class="inventory-count" id="toyCount">2</div>
+                </div>
+                <div class="inventory-item" data-item="medicine">
+                    💊 Лекарство
+                    <div class="inventory-count" id="medicineCount">1</div>
+                </div>
+                <div class="inventory-item" data-item="shampoo">
+                    🧴 Шампунь
+                    <div class="inventory-count" id="shampooCount">2</div>
+                </div>
+            </div>
+
+            <div class="pet-message-box" id="petMessage">
+                Мяу! Я ваш новый друг! Давайте познакомимся поближе! 🐾
+            </div>
+
+            <div class="achievements">
+                <div class="achievement" id="achFirstDay">
+                    <i class="fas fa-trophy"></i>
+                    <span>Первый день</span>
+                </div>
+                <div class="achievement locked" id="achWellFed">
+                    <i class="fas fa-utensils"></i>
+                    <span>Сытый кот</span>
+                </div>
+                <div class="achievement locked" id="achPlayful">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Игрик</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© <span id="year"></span> Виртуальный питомец. Все права защищены. Мяу!</p>
+    </footer>
+
+    <script>
+        // Расширенное состояние питомца
+        const siameseCat = {
+            // Основные характеристики
+            name: "Мурзик",
+            age: 1, // в днях
+            level: 1,
+            experience: 0,
+            
+            // Основные потребности
+            hunger: 75,
+            happiness: 75,
+            energy: 75,
+            cleanliness: 75,
+            health: 100,
+            
+            // Дополнительные параметры
+            mood: "happy",
+            isSleeping: false,
+            lastActionTime: Date.now(),
+            
+            // Инвентарь
+            inventory: {
+                food: 3,
+                toy: 2,
+                medicine: 1,
+                shampoo: 2
+            },
+            
+            // Достижения
+            achievements: {
+                firstDay: false,
+                wellFed: false,
+                playful: false
+            },
+            
+            // Время последнего обновления
+            lastUpdate: Date.now()
+        };
+
+        // Координаторы действий
+        const actionCooldowns = {
+            feed: 0,
+            pet: 0,
+            play: 0,
+            wash: 0,
+            sleep: 0,
+            train: 0,
+            heal: 0,
+            social: 0
+        };
+
+        // Элементы интерфейса
+        const elements = {
+            // Статистика
+            hungerBar: document.getElementById('hungerBar'),
+            hungerValue: document.getElementById('hungerValue'),
+            happinessBar: document.getElementById('happinessBar'),
+            happinessValue: document.getElementById('happinessValue'),
+            energyBar: document.getElementById('energyBar'),
+            energyValue: document.getElementById('energyValue'),
+            cleanlinessBar: document.getElementById('cleanlinessBar'),
+            cleanlinessValue: document.getElementById('cleanlinessValue'),
+            healthBar: document.getElementById('healthBar'),
+            healthValue: document.getElementById('healthValue'),
+            
+            // Отображение питомца
+            petSprite: document.getElementById('petSprite'),
+            petImage: document.getElementById('petImage'),
+            petMood: document.getElementById('petMood'),
+            petMessage: document.getElementById('petMessage'),
+            petName: document.getElementById('petName'),
+            petAge: document.getElementById('petAge'),
+            petLevel: document.getElementById('petLevel'),
+            
+            // Кнопки действий
+            feedBtn: document.getElementById('feedBtn'),
+            petBtn: document.getElementById('petBtn'),
+            playBtn: document.getElementById('playBtn'),
+            washBtn: document.getElementById('washBtn'),
+            sleepBtn: document.getElementById('sleepBtn'),
+            trainBtn: document.getElementById('trainBtn'),
+            healBtn: document.getElementById('healBtn'),
+            socialBtn: document.getElementById('socialBtn'),
+            
+            // Инвентарь
+            foodCount: document.getElementById('foodCount'),
+            toyCount: document.getElementById('toyCount'),
+            medicineCount: document.getElementById('medicineCount'),
+            shampooCount: document.getElementById('shampooCount'),
+            
+            // Достижения
+            achFirstDay: document.getElementById('achFirstDay'),
+            achWellFed: document.getElementById('achWellFed'),
+            achPlayful: document.getElementById('achPlayful')
+        };
+
+        // Сообщения для разных состояний
+        const messages = {
+            happy: [
+                "Мур-мур! Я так счастлив! 😻",
+                "Спасибо за заботу! Мяу! 🐾",
+                "Какой прекрасный день! ☀️",
+                "Люблю, когда ты со мной! 💕",
+                "Я настоящий аристократ! 👑"
+            ],
+            sad: [
+                "Мяу... Мне грустно 😿",
+                "Пожалуйста, удели мне внимание...",
+                "Я чувствую себя одиноко 🐈",
+                "Может, поиграем вместе?",
+                "Кошки не должны грустить в одиночестве..."
+            ],
+            hungry: [
+                "Мррр... Я голоден! 🍗",
+                "Живот урчит... Хочу кушать!",
+                "Когда будем есть? 🐟",
+                "Покорми меня, пожалуйста!",
+                "Кошачий аппетит требует еды! 🍖"
+            ],
+            sleepy: [
+                "Я устал... нужно поспать 😴",
+                "Мур... хочу отдохнуть 🛏️",
+                "Глазки закрываются...",
+                "Время для кошачьего сна 💤",
+                "Давайте поспим, как королевские коты 🏰"
+            ],
+            dirty: [
+                "Мне нужно помыться! 🛁",
+                "Чувствую себя неопрятно...",
+                "Помоги мне с гигиеной! 💦",
+                "Время водных процедур!",
+                "Кошки должны быть чистыми! ✨"
+            ]
+        };
+
+        // Картинки для разных настроений
+        const moodImages = {
+            happy: "https://cdn-icons-png.flaticon.com/512/220/220124.png",
+            sad: "https://cdn-icons-png.flaticon.com/512/194/194279.png",
+            hungry: "https://cdn-icons-png.flaticon.com/512/1570/1570258.png",
+            sleepy: "https://cdn-icons-png.flaticon.com/512/5996/5996896.png",
+            dirty: "https://cdn-icons-png.flaticon.com/512/2328/2328963.png"
+        };
+
+        // Действия с питомцем
+        const actions = {
+            feed: () => {
+                if (siameseCat.inventory.food > 0) {
+                    siameseCat.inventory.food--;
+                    siameseCat.hunger = Math.min(100, siameseCat.hunger + 25);
+                    siameseCat.cleanliness = Math.max(0, siameseCat.cleanliness - 5);
+                    siameseCat.happiness += 5;
+                    addExperience(10);
+                    return "Ням-ням! Вкусная рыбка! 🐟";
+                }
+                return "У меня нет еды! 🚫";
+            },
+            
+            pet: () => {
+                siameseCat.happiness = Math.min(100, siameseCat.happiness + 20);
+                siameseCat.energy = Math.max(0, siameseCat.energy - 3);
+                addExperience(5);
+                return "Муррр... Как приятно! Ласкайте меня больше! 💖";
+            },
+            
+            play: () => {
+                if (siameseCat.inventory.toy > 0) {
+                    siameseCat.inventory.toy--;
+                    siameseCat.happiness = Math.min(100, siameseCat.happiness + 30);
+                    siameseCat.energy = Math.max(0, siameseCat.energy - 20);
+                    siameseCat.cleanliness = Math.max(0, siameseCat.cleanliness - 10);
+                    addExperience(15);
+                    return "Ура! Играть так весело! Давайте ещё! 🎾";
+                }
+                return "Нужна игрушка для игры! 🧸";
+            },
+            
+            wash: () => {
+                if (siameseCat.inventory.shampoo > 0) {
+                    siameseCat.inventory.shampoo--;
+                    siameseCat.cleanliness = Math.min(100, siameseCat.cleanliness + 40);
+                    siameseCat.happiness = Math.max(0, siameseCat.happiness - 8);
+                    addExperience(8);
+                    return "Фух, теперь я чистый и блестящий! ✨";
+                }
+                return "Нужен шампунь для мытья! 🧴";
+            },
+            
+            sleep: () => {
+                siameseCat.energy = Math.min(100, siameseCat.energy + 40);
+                siameseCat.hunger = Math.max(0, siameseCat.hunger - 10);
+                siameseCat.isSleeping = true;
+                addExperience(12);
+                setTimeout(() => siameseCat.isSleeping = false, 5000);
+                return "Zzz... Сплю как королевский кот... 💤";
+            },
+            
+            train: () => {
+                siameseCat.happiness += 15;
+                siameseCat.energy = Math.max(0, siameseCat.energy - 25);
+                addExperience(20);
+                return "Учусь новым трюкам! Кошки очень умные! 🧠";
+            },
+            
+            heal: () => {
+                if (siameseCat.inventory.medicine > 0) {
+                    siameseCat.inventory.medicine--;
+                    siameseCat.health = Math.min(100, siameseCat.health + 30);
+                    addExperience(10);
+                    return "Спасибо за заботу! Чувствую себя лучше! 💊";
+                }
+                return "Нужно лекарство для лечения! 💉";
+            },
+            
+            social: () => {
+                siameseCat.happiness = Math.min(100, siameseCat.happiness + 25);
+                siameseCat.energy = Math.max(0, siameseCat.energy - 8);
+                addExperience(8);
+                return "Мяу! Общение - это важно! Кошки любят поговорить! 💬";
+            }
+        };
+
+        // Функции игры
+        function addExperience(amount) {
+            siameseCat.experience += amount;
+            if (siameseCat.experience >= siameseCat.level * 100) {
+                siameseCat.level++;
+                siameseCat.experience = 0;
+                showMessage(`Уровень up! Теперь я ${siameseCat.level} уровня! 🎉`, 3000);
+            }
+        }
+
+        function determineMood() {
+            if (siameseCat.hunger <= 20) {
+                siameseCat.mood = "hungry";
+            } else if (siameseCat.happiness <= 20) {
+                siameseCat.mood = "sad";
+            } else if (siameseCat.energy <= 20) {
+                siameseCat.mood = "sleepy";
+            } else if (siameseCat.cleanliness <= 20) {
+                siameseCat.mood = "dirty";
+            } else {
+                siameseCat.mood = "happy";
+            }
+        }
+
+        function updateMoodDisplay() {
+            // Обновляем классы анимации
+            elements.petSprite.className = 'pet-sprite ' + siameseCat.mood;
+
+            // Устанавливаем текст настроения
+            const moodTexts = {
+                happy: "😊 Доволен",
+                sad: "😢 Грустный", 
+                hungry: "🍗 Голодный",
+                sleepy: "😴 Сонный",
+                dirty: "🛁 Грязный"
+            };
+            elements.petMood.textContent = moodTexts[siameseCat.mood];
+
+            // Устанавливаем разные изображения котика по настроению
+            elements.petImage.src = moodImages[siameseCat.mood];
+        }
+
+        function showMessage(message, duration = 2000) {
+            elements.petMessage.textContent = message;
+            if (duration) {
+                setTimeout(() => {
+                    const moodMessages = messages[siameseCat.mood];
+                    const randomMessage = moodMessages[Math.floor(Math.random() * moodMessages.length)];
+                    elements.petMessage.textContent = randomMessage;
+                }, duration);
+            }
+        }
+
+        function degradeStats() {
+            const now = Date.now();
+            const hoursPassed = (now - siameseCat.lastUpdate) / (1000 * 60 * 60);
+            
+            if (hoursPassed >= 0.1) { // Увеличил частоту обновления
+                siameseCat.hunger = Math.max(0, siameseCat.hunger - 2);
+                siameseCat.happiness = Math.max(0, siameseCat.happiness - 1);
+                siameseCat.energy = Math.max(0, siameseCat.energy - 1);
+                siameseCat.cleanliness = Math.max(0, siameseCat.cleanliness - 1);
+                
+                // Здоровье зависит от других показателей
+                if (siameseCat.hunger <= 10 || siameseCat.energy <= 10 || siameseCat.cleanliness <= 10) {
+                    siameseCat.health = Math.max(0, siameseCat.health - 2);
+                }
+                
+                siameseCat.lastUpdate = now;
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            // Обновляем прогресс-бары
+            elements.hungerBar.style.width = siameseCat.hunger + '%';
+            elements.hungerValue.textContent = Math.round(siameseCat.hunger) + '%';
+            
+            elements.happinessBar.style.width = siameseCat.happiness + '%';
+            elements.happinessValue.textContent = Math.round(siameseCat.happiness) + '%';
+            
+            elements.energyBar.style.width = siameseCat.energy + '%';
+            elements.energyValue.textContent = Math.round(siameseCat.energy) + '%';
+            
+            elements.cleanlinessBar.style.width = siameseCat.cleanliness + '%';
+            elements.cleanlinessValue.textContent = Math.round(siameseCat.cleanliness) + '%';
+            
+            elements.healthBar.style.width = siameseCat.health + '%';
+            elements.healthValue.textContent = Math.round(siameseCat.health) + '%';
+            
+            // Обновляем инвентарь
+            elements.foodCount.textContent = siameseCat.inventory.food;
+            elements.toyCount.textContent = siameseCat.inventory.toy;
+            elements.medicineCount.textContent = siameseCat.inventory.medicine;
+            elements.shampooCount.textContent = siameseCat.inventory.shampoo;
+            
+            // Обновляем информацию о питомце
+            elements.petName.textContent = siameseCat.name;
+            elements.petAge.textContent = `Возраст: ${Math.floor(siameseCat.age)} дней`;
+            elements.petLevel.textContent = siameseCat.level;
+            
+            // Определяем и отображаем настроение
+            determineMood();
+            updateMoodDisplay();
+            
+            // Проверяем достижения
+            checkAchievements();
+        }
+
+        function checkAchievements() {
+            // Первый день
+            if (siameseCat.age >= 1 && !siameseCat.achievements.firstDay) {
+                siameseCat.achievements.firstDay = true;
+                elements.achFirstDay.classList.remove('locked');
+                showMessage("🎉 Получено достижение: Первый день!", 3000);
+            }
+            
+            // Сытый кот
+            if (siameseCat.hunger >= 90 && !siameseCat.achievements.wellFed) {
+                siameseCat.achievements.wellFed = true;
+                elements.achWellFed.classList.remove('locked');
+                showMessage("🎉 Получено достижение: Сытый кот!", 3000);
+            }
+            
+            // Игрик
+            if (siameseCat.happiness >= 95 && !siameseCat.achievements.playful) {
+                siameseCat.achievements.playful = true;
+                elements.achPlayful.classList.remove('locked');
+                showMessage("🎉 Получено достижение: Игрик!", 3000);
+            }
+        }
+
+        function updateCooldowns() {
+            Object.keys(actionCooldowns).forEach(action => {
+                if (actionCooldowns[action] > 0) {
+                    actionCooldowns[action]--;
+                    const cooldownElement = document.getElementById(`${action}Cooldown`);
+                    if (cooldownElement) {
+                        cooldownElement.textContent = actionCooldowns[action];
+                    }
+                    
+                    const buttonElement = document.getElementById(`${action}Btn`);
+                    if (buttonElement) {
+                        buttonElement.disabled = actionCooldowns[action] > 0;
+                    }
+                }
+            });
+        }
+
+        // Обработчики событий
+        Object.keys(actions).forEach(action => {
+            const button = document.getElementById(`${action}Btn`);
+            if (button) {
+                button.addEventListener('click', () => {
+                    if (actionCooldowns[action] === 0) {
+                        const message = actions[action]();
+                        showMessage(message);
+                        
+                        // Устанавливаем координатор
+                        const cooldownTime = parseInt(button.dataset.cooldown);
+                        actionCooldowns[action] = cooldownTime;
+                        button.disabled = true;
+                        
+                        updateUI();
+                    }
+                });
+            }
+        });
+
+        // Обработчики инвентаря
+        document.querySelectorAll('.inventory-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const itemType = item.dataset.item;
+                showMessage(`Используется: ${item.textContent.trim()}`, 2000);
+            });
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+            themeToggle.querySelector('i').className = nextTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // Инициализация игры
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            themeToggle.querySelector('i').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            // Загружаем сохранённые данные
+            const savedCat = localStorage.getItem('siameseCat');
+            if (savedCat) {
+                Object.assign(siameseCat, JSON.parse(savedCat));
+            }
+            
+            // Запускаем игровые циклы
+            setInterval(degradeStats, 10000); // Каждые 10 секунд
+            setInterval(updateCooldowns, 1000); // Каждую секунду
+            setInterval(() => {
+                siameseCat.age += 0.01; // Старение
+                updateUI();
+            }, 60000); // Каждую минуту
+            
+            // Авто-сохранение
+            setInterval(() => {
+                localStorage.setItem('siameseCat', JSON.stringify(siameseCat));
+            }, 30000);
+            
+            updateUI();
+        });
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
